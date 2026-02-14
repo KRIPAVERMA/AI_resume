@@ -9,7 +9,12 @@ dotenv.config();
 const app = express();
 
 // Middleware
-app.use(cors());
+app.use(cors({
+  origin: process.env.NODE_ENV === 'production' 
+    ? [process.env.FRONTEND_URL, 'https://ai-resume-frontend.onrender.com'].filter(Boolean)
+    : '*',
+  credentials: true
+}));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -24,11 +29,17 @@ app.use('/api/resume', require('./routes/resume'));
 app.use('/api/interview', require('./routes/interview'));
 app.use('/api/tracker', require('./routes/tracker'));
 
+// Health check for Render
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'ok', uptime: process.uptime() });
+});
+
 // Root route
 app.get('/', (req, res) => {
   res.json({ 
     message: '🚀 AI Resume & Interview Prep API',
     version: '1.0.0',
+    environment: process.env.NODE_ENV || 'development',
     endpoints: {
       auth: '/api/auth',
       resume: '/api/resume',
