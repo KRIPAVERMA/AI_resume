@@ -10,9 +10,21 @@ const app = express();
 
 // Middleware
 app.use(cors({
-  origin: process.env.NODE_ENV === 'production' 
-    ? [process.env.FRONTEND_URL, 'https://ai-resume-frontend.onrender.com'].filter(Boolean)
-    : '*',
+  origin: function(origin, callback) {
+    // Allow requests with no origin (mobile apps, curl, etc)
+    if (!origin) return callback(null, true);
+    // Allow all onrender.com subdomains, localhost, and FRONTEND_URL
+    const allowed = [
+      /\.onrender\.com$/,
+      /localhost/,
+      /127\.0\.0\.1/
+    ];
+    if (process.env.FRONTEND_URL) {
+      allowed.push(new RegExp(process.env.FRONTEND_URL.replace(/https?:\/\//, '').replace(/\./g, '\\.')));
+    }
+    const isAllowed = allowed.some(pattern => pattern.test(origin));
+    callback(null, isAllowed);
+  },
   credentials: true
 }));
 app.use(express.json());
