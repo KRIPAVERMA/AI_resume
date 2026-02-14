@@ -1,0 +1,222 @@
+We’re building:
+
+🚀 AI Resume & Interview Prep App
+🧠 What This App Will Do
+
+It will have 4 main modules:
+
+📄 Resume Upload & ATS Checker
+
+🤖 AI Mock Interview
+
+📊 Resume Score Dashboard
+
+🏢 Job Application Tracker
+
+This is not a small project — this is portfolio-level.
+
+🏗️ Complete System Architecture
+4
+🧩 Architecture Flow:
+
+Frontend (React)
+↓
+Backend (Node + Express)
+↓
+MongoDB Database
+↓
+OpenAI API (Interview + Resume Feedback)
+↓
+Response → Dashboard UI
+
+🛠 Tech Stack (Perfect for You)
+
+You already know most of this:
+
+Frontend:
+
+React
+
+Tailwind / CSS
+
+Axios
+
+Chart.js (for analytics)
+
+Backend:
+
+Node.js
+
+Express
+
+MongoDB
+
+Multer (for resume upload)
+
+OpenAI API
+
+Deployment:
+
+Frontend → Vercel
+
+Backend → Render / Oracle VM
+
+Database → MongoDB Atlas
+
+📂 Project Structure
+Frontend
+/src
+  /components
+    ResumeUpload.jsx
+    InterviewChat.jsx
+    Dashboard.jsx
+    Tracker.jsx
+  /pages
+    Login.jsx
+    Register.jsx
+
+Backend
+/routes
+  auth.js
+  resume.js
+  interview.js
+  tracker.js
+
+/models
+  User.js
+  Resume.js
+  Interview.js
+  Application.js
+
+📄 Module 1: Resume ATS Checker
+Flow:
+
+User uploads PDF
+→ Backend extracts text
+→ Send text to OpenAI
+→ AI returns:
+
+ATS score (0–100)
+
+Missing keywords
+
+Improvement suggestions
+
+Example AI Prompt:
+Analyze this resume for ATS compatibility.
+Return:
+1. ATS Score (0–100)
+2. Missing technical keywords
+3. Suggestions
+
+🤖 Module 2: AI Mock Interview
+4
+Flow:
+
+User selects:
+
+Role (Frontend / Backend / ML)
+
+Difficulty (Easy / Medium / Hard)
+
+AI:
+
+Asks question
+
+Waits for answer
+
+Evaluates answer
+
+Gives feedback + score
+
+We will store:
+
+Question
+
+User answer
+
+AI feedback
+
+Score
+
+So user can track improvement 📈
+
+📊 Module 3: Dashboard Analytics
+4
+
+Show:
+
+Resume score history
+
+Interview average score
+
+Improvement graph
+
+Applications applied count
+
+Use Chart.js for graphs.
+
+🏢 Module 4: Job Application Tracker
+
+User can:
+
+Add company name
+
+Role
+
+Status (Applied / Interview / Rejected / Selected)
+
+Notes
+
+This makes the app practical.
+
+🗄️ Database Schema (Simple Version)
+User
+
+name
+
+email
+
+password
+
+Resume
+
+userId
+
+resumeText
+
+atsScore
+
+suggestions
+
+Interview
+
+userId
+
+role
+
+question
+
+answer
+
+feedback
+
+score
+
+Application
+
+userId
+
+company
+
+role
+
+status
+
+notes
+
+🎯 How This Looks in Resume
+build a mobile app
+You can write:
+
+Developed an AI-powered Resume & Interview Preparation Platform using MERN stack integrated with OpenAI API for ATS scoring, mock interview evaluation, and performance analytics dashboard.
