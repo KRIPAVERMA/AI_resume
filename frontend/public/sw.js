@@ -1,4 +1,4 @@
-const CACHE_NAME = 'airesume-v3';
+const CACHE_NAME = 'airesume-v4';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -35,11 +35,11 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   
-  // NEVER intercept API calls, POST/PUT/DELETE, or cross-origin
+  // NEVER intercept: non-GET, API calls, .well-known, cross-origin
   if (event.request.method !== 'GET') return;
   if (url.pathname.startsWith('/api')) return;
-  if (event.request.url.includes('onrender.com/api')) return;
-  if (event.request.url.includes('airesume-backend')) return;
+  if (url.pathname.startsWith('/.well-known')) return;
+  if (url.pathname === '/health') return;
   if (url.origin !== self.location.origin) return;
   
   // SPA Navigation: For page navigations (refresh, direct URL), 
@@ -48,13 +48,11 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch('/index.html')
         .then((response) => {
-          // Cache the fresh index.html
           const clone = response.clone();
           caches.open(CACHE_NAME).then(cache => cache.put('/index.html', clone));
           return response;
         })
         .catch(() => {
-          // Offline: serve cached index.html
           return caches.match('/index.html').then(cached => {
             return cached || new Response('Offline - please check your connection', {
               status: 503,
@@ -83,7 +81,5 @@ self.addEventListener('fetch', (event) => {
           return cachedResponse || new Response('Offline', { status: 503 });
         });
       })
-  );
-});
   );
 });
