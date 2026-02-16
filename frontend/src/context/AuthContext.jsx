@@ -15,6 +15,7 @@ export const useAuth = () => {
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [serverWaking, setServerWaking] = useState(false);
 
   useEffect(() => {
     checkAuth();
@@ -24,11 +25,15 @@ export const AuthProvider = ({ children }) => {
     const token = localStorage.getItem('token');
     if (token) {
       try {
+        setServerWaking(true);
         const response = await authAPI.getMe();
         setUser(response.data.user);
       } catch (error) {
+        console.log('Auth check failed:', error.message);
         localStorage.removeItem('token');
         setUser(null);
+      } finally {
+        setServerWaking(false);
       }
     }
     setLoading(false);
@@ -36,29 +41,37 @@ export const AuthProvider = ({ children }) => {
 
   const login = async (email, password) => {
     try {
+      setServerWaking(true);
       const response = await authAPI.login({ email, password });
       localStorage.setItem('token', response.data.token);
       setUser(response.data.user);
       toast.success('Login successful!');
       return response.data;
     } catch (error) {
-      const message = error.response?.data?.message || 'Login failed';
+      const message = error.response?.data?.message || 
+        (error.code === 'ECONNABORTED' ? 'Server is waking up, please try again...' : 'Login failed');
       toast.error(message);
       throw error;
+    } finally {
+      setServerWaking(false);
     }
   };
 
   const register = async (name, email, password) => {
     try {
+      setServerWaking(true);
       const response = await authAPI.register({ name, email, password });
       localStorage.setItem('token', response.data.token);
       setUser(response.data.user);
       toast.success('Registration successful!');
       return response.data;
     } catch (error) {
-      const message = error.response?.data?.message || 'Registration failed';
+      const message = error.response?.data?.message || 
+        (error.code === 'ECONNABORTED' ? 'Server is waking up, please try again...' : 'Registration failed');
       toast.error(message);
       throw error;
+    } finally {
+      setServerWaking(false);
     }
   };
 
@@ -71,6 +84,7 @@ export const AuthProvider = ({ children }) => {
   const value = {
     user,
     loading,
+    serverWaking,
     login,
     register,
     logout,

@@ -1,15 +1,18 @@
-const CACHE_NAME = 'airesume-v1';
+const CACHE_NAME = 'airesume-v2';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
   '/manifest.json'
 ];
 
-// Install - cache static assets
+// Install - cache static assets and activate immediately
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      return cache.addAll(STATIC_ASSETS);
+      return cache.addAll(STATIC_ASSETS).catch(() => {
+        // If caching fails, just skip - don't block install
+        console.log('SW: Some static assets failed to cache, continuing...');
+      });
     })
   );
   self.skipWaiting();
@@ -29,19 +32,24 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch - network first, fallback to cache
+// Fetch - network first strategy with smart caching
 self.addEventListener('fetch', (event) => {
-  // Skip non-GET requests
-  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
   
-  // Skip API calls - always go to network
-  if (event.request.url.includes('/api/')) return;
+  // NEVER intercept API calls, POST/PUT/DELETE requests, or cross-origin requests
+  if (event.request.method !== 'GET') return;
+  if (url.pathname.startsWith('/api')) return;
+  if (event.request.url.includes('onrender.com/api')) return;
+  if (event.request.url.includes('airesume-backend')) return;
+  
+  // Only cache same-origin requests
+  if (url.origin !== self.location.origin) return;
   
   event.respondWith(
     fetch(event.request)
       .then((response) => {
-        // Clone and cache successful responses
-        if (response.status === 200) {
+        // Only cache successful same-origin responses
+        if (response.status === 200 && response.type === 'basic') {
           const responseClone = response.clone();
           caches.open(CACHE_NAME).then((cache) => {
             cache.put(event.request, responseClone);
@@ -50,10 +58,10 @@ self.addEventListener('fetch', (event) => {
         return response;
       })
       .catch(() => {
-        // Fallback to cache
+        // Fallback to cache only when offline
         return caches.match(event.request).then((cachedResponse) => {
           if (cachedResponse) return cachedResponse;
-          // For navigation requests, return the cached index.html
+          // For navigation requests, return the cached index.html (SPA)
           if (event.request.mode === 'navigate') {
             return caches.match('/index.html');
           }

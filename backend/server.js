@@ -8,25 +8,16 @@ dotenv.config();
 
 const app = express();
 
-// Middleware
+// Middleware - Allow all origins (needed for PWA/APK, Render, and local dev)
 app.use(cors({
-  origin: function(origin, callback) {
-    // Allow requests with no origin (mobile apps, curl, etc)
-    if (!origin) return callback(null, true);
-    // Allow all onrender.com subdomains, localhost, and FRONTEND_URL
-    const allowed = [
-      /\.onrender\.com$/,
-      /localhost/,
-      /127\.0\.0\.1/
-    ];
-    if (process.env.FRONTEND_URL) {
-      allowed.push(new RegExp(process.env.FRONTEND_URL.replace(/https?:\/\//, '').replace(/\./g, '\\.')));
-    }
-    const isAllowed = allowed.some(pattern => pattern.test(origin));
-    callback(null, isAllowed);
-  },
-  credentials: true
+  origin: true,
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
 }));
+
+// Handle preflight requests
+app.options('*', cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
