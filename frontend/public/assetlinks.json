@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.onrender.ai_resume_9y4r.twa",
+    "sha256_cert_fingerprints": ["01:0B:D8:2C:96:84:0D:29:1F:82:66:0E:00:D4:08:64:FF:3F:C7:CF:24:59:38:64:67:0D:A5:F3:CF:62:A6:E8"]
+  }
+}]
