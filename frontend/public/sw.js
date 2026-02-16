@@ -1,4 +1,4 @@
-const CACHE_NAME = 'airesume-v2';
+const CACHE_NAME = 'airesume-v3';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -10,7 +10,6 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       return cache.addAll(STATIC_ASSETS).catch(() => {
-        // If caching fails, just skip - don't block install
         console.log('SW: Some static assets failed to cache, continuing...');
       });
     })
@@ -18,7 +17,7 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
-// Activate - clean old caches
+// Activate - clean old caches and take control immediately
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
@@ -32,23 +31,45 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
-// Fetch - network first strategy with smart caching
+// Fetch handler - SPA navigation + caching
 self.addEventListener('fetch', (event) => {
   const url = new URL(event.request.url);
   
-  // NEVER intercept API calls, POST/PUT/DELETE requests, or cross-origin requests
+  // NEVER intercept API calls, POST/PUT/DELETE, or cross-origin
   if (event.request.method !== 'GET') return;
   if (url.pathname.startsWith('/api')) return;
   if (event.request.url.includes('onrender.com/api')) return;
   if (event.request.url.includes('airesume-backend')) return;
-  
-  // Only cache same-origin requests
   if (url.origin !== self.location.origin) return;
   
+  // SPA Navigation: For page navigations (refresh, direct URL), 
+  // ALWAYS serve index.html so React Router handles routing
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch('/index.html')
+        .then((response) => {
+          // Cache the fresh index.html
+          const clone = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put('/index.html', clone));
+          return response;
+        })
+        .catch(() => {
+          // Offline: serve cached index.html
+          return caches.match('/index.html').then(cached => {
+            return cached || new Response('Offline - please check your connection', {
+              status: 503,
+              headers: { 'Content-Type': 'text/html' }
+            });
+          });
+        })
+    );
+    return;
+  }
+  
+  // Static assets: network first, cache fallback
   event.respondWith(
     fetch(event.request)
       .then((response) => {
-        // Only cache successful same-origin responses
         if (response.status === 200 && response.type === 'basic') {
           const responseClone = response.clone();
           caches.open(CACHE_NAME).then((cache) => {
@@ -58,15 +79,11 @@ self.addEventListener('fetch', (event) => {
         return response;
       })
       .catch(() => {
-        // Fallback to cache only when offline
         return caches.match(event.request).then((cachedResponse) => {
-          if (cachedResponse) return cachedResponse;
-          // For navigation requests, return the cached index.html (SPA)
-          if (event.request.mode === 'navigate') {
-            return caches.match('/index.html');
-          }
-          return new Response('Offline', { status: 503 });
+          return cachedResponse || new Response('Offline', { status: 503 });
         });
       })
+  );
+});
   );
 });
